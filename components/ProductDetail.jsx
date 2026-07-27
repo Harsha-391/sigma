@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useStore } from "./StoreProvider";
-import { discountPercent, formatPrice } from "@/lib/utils";
+import { cleanImageUrls, discountPercent, formatPrice } from "@/lib/utils";
 import {
   ChevronDown,
   HeartIcon,
@@ -18,7 +18,7 @@ export default function ProductDetail({ product }) {
   const router = useRouter();
   const { addToCart, toggleWishlist, isWishlisted } = useStore();
 
-  const images = product.images?.filter(Boolean) || [];
+  const images = cleanImageUrls(product.images);
   const [active, setActive] = useState(0);
   const [size, setSize] = useState(product.sizes?.[0] || "");
   const [color, setColor] = useState(product.colors?.[0] || "");

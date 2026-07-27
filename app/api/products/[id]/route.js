@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import Product from "@/models/Product";
 import { getSessionAdmin } from "@/lib/auth";
-import { slugify } from "@/lib/utils";
+import { cleanImageUrls, slugify } from "@/lib/utils";
 
 async function findProduct(id) {
   if (mongoose.Types.ObjectId.isValid(id)) {
@@ -21,7 +21,11 @@ export async function GET(_req, { params }) {
     if (!product)
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({
-      product: { ...product, _id: product._id.toString() },
+      product: {
+        ...product,
+        _id: product._id.toString(),
+        images: cleanImageUrls(product.images),
+      },
     });
   } catch (err) {
     console.error("product GET error:", err);

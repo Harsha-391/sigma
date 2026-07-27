@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Product from "@/models/Product";
 import { getSessionAdmin } from "@/lib/auth";
-import { slugify } from "@/lib/utils";
+import { cleanImageUrls, slugify } from "@/lib/utils";
 
 /** GET /api/products?category=&q=&sort=&limit=&page=&featured=&best= */
 export async function GET(req) {
@@ -140,5 +140,9 @@ function normalizeList(value) {
 }
 
 export function serialize(p) {
-  return { ...p, _id: p._id?.toString?.() || p._id };
+  return {
+    ...p,
+    _id: p._id?.toString?.() || p._id,
+    images: cleanImageUrls(p.images),
+  };
 }

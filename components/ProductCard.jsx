@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "./StoreProvider";
 import { HeartIcon } from "./icons";
-import { discountPercent, formatPrice } from "@/lib/utils";
+import { cleanImageUrls, discountPercent, formatPrice } from "@/lib/utils";
 
 export default function ProductCard({ product, priority = false }) {
   const { addToCart, toggleWishlist, isWishlisted } = useStore();
   const [hovered, setHovered] = useState(false);
 
-  const images = product.images?.filter(Boolean) || [];
+  const images = cleanImageUrls(product.images);
   const primary = images[0];
   const secondary = images[1];
   const off = discountPercent(product.price, product.comparePrice);

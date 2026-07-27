@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Monogram } from "./Logo";
 import Reveal from "./Reveal";
-import { CATEGORIES } from "@/lib/constants";
+import { CATEGORIES, COMPANY_DETAILS } from "@/lib/constants";
 import { ArrowRight, RefreshIcon, ShieldIcon, TruckIcon } from "./icons";
 
 const COLUMNS = [
@@ -35,7 +35,7 @@ const COLUMNS = [
       { label: "Shipping & Delivery", href: "/shop" },
       { label: "Returns & Exchange", href: "/shop" },
       { label: "Size Guide", href: "/shop" },
-      { label: "Contact Us", href: "/shop" },
+      { label: "Contact Us", href: "/contact" },
       { label: "Admin Panel", href: "/admin/login" },
     ],
   },
@@ -68,7 +68,7 @@ export default function Footer() {
 
       <div className="mx-auto max-w-[1400px] px-6 py-16 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
-          {/* brand + newsletter */}
+          {/* brand + newsletter + registered address */}
           <Reveal>
             <div className="flex items-center gap-3">
               <Monogram size={44} invert />
@@ -127,6 +127,19 @@ export default function Footer() {
                 </div>
               )}
             </form>
+
+            {/* Address Proof & Registered Office */}
+            <div className="mt-8 border-t border-white/10 pt-6 text-[0.82rem] leading-relaxed text-white/60">
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-white/40">
+                Registered Office & Address Proof
+              </p>
+              <p className="mt-1.5 font-medium text-white/90">{COMPANY_DETAILS.name}</p>
+              <p>{COMPANY_DETAILS.address.line1}, {COMPANY_DETAILS.address.line2}</p>
+              <p>{COMPANY_DETAILS.address.area}, {COMPANY_DETAILS.address.city} - {COMPANY_DETAILS.address.pincode}</p>
+              <p className="mt-2 text-white/45">
+                Contact: <a href={`mailto:${COMPANY_DETAILS.email}`} className="text-white/70 hover:text-white transition-colors">{COMPANY_DETAILS.email}</a>
+              </p>
+            </div>
           </Reveal>
 
           {/* link columns */}
@@ -154,10 +167,11 @@ export default function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-7 text-[0.75rem] text-white/40 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Sigma Digi Commerce Pvt Ltd. All rights reserved.</p>
-          <div className="flex flex-wrap gap-5">
-            <span>Privacy</span>
-            <span>Terms</span>
+          <p>© {new Date().getFullYear()} {COMPANY_DETAILS.name}. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link>
+            <Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link>
             <span>Visa · Mastercard · UPI · COD</span>
           </div>
         </div>
