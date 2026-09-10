@@ -36,6 +36,8 @@ export default function CheckoutPage() {
   const [saveAddress, setSaveAddress] = useState(true);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
+  const [pincodeStatus, setPincodeStatus] = useState("idle"); // idle | loading | done | error
+  const [pincodeMsg, setPincodeMsg] = useState("");
 
   // Prefill from the customer's saved profile.
   useEffect(() => {
@@ -58,6 +60,53 @@ export default function CheckoutPage() {
   function set(field, value) {
     setAddress((a) => ({ ...a, [field]: value }));
   }
+
+  // Auto-fetch city & state as soon as a valid 6-digit pincode is entered.
+  useEffect(() => {
+    const pincode = address.pincode.trim();
+    if (!/^\d{6}$/.test(pincode)) {
+      setPincodeStatus("idle");
+      setPincodeMsg("");
+      return;
+    }
+
+    let cancelled = false;
+    setPincodeStatus("loading");
+    setPincodeMsg("");
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/pincode/${pincode}`);
+        const data = await res.json();
+        if (cancelled) return;
+
+        if (!res.ok) {
+          setPincodeStatus("error");
+          setPincodeMsg(data.error || "Couldn't find that pincode.");
+          return;
+        }
+
+        setAddress((a) => ({
+          ...a,
+          city: data.city || a.city,
+          state: data.state || a.state,
+          country: data.country || a.country,
+        }));
+        setPincodeStatus("done");
+        setPincodeMsg(`${data.city}, ${data.state}`);
+      } catch {
+        if (!cancelled) {
+          setPincodeStatus("error");
+          setPincodeMsg("Couldn't reach the pincode lookup. Enter city/state manually.");
+        }
+      }
+    }, 450); // debounce while typing
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [address.pincode]);
 
   async function placeOrder(e) {
     e.preventDefault();
@@ -173,9 +222,16 @@ export default function CheckoutPage() {
               <Field
                 label="Phone"
                 value={address.phone}
-                onChange={(v) => set("phone", v)}
+                onChange={(v) => set("phone", v.replace(/\D/g, "").slice(0, 10))}
                 type="tel"
+                inputMode="numeric"
                 placeholder="10-digit mobile number"
+                maxLength={10}
+                error={
+                  address.phone && !/^\d{10}$/.test(address.phone)
+                    ? "Enter a valid 10-digit mobile number."
+                    : ""
+                }
                 required
               />
               <div className="sm:col-span-2">
@@ -196,22 +252,29 @@ export default function CheckoutPage() {
                 />
               </div>
               <Field
+                label="Pincode"
+                value={address.pincode}
+                onChange={(v) => set("pincode", v.replace(/\D/g, "").slice(0, 6))}
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="6-digit pincode"
+                hint={pincodeStatus === "loading" ? "Looking up city & state…" : ""}
+                success={pincodeStatus === "done" ? pincodeMsg : ""}
+                error={pincodeStatus === "error" ? pincodeMsg : ""}
+                required
+              />
+              <Field
                 label="City"
                 value={address.city}
                 onChange={(v) => set("city", v)}
+                placeholder={pincodeStatus === "loading" ? "Fetching…" : "Auto-filled from pincode"}
                 required
               />
               <Field
                 label="State"
                 value={address.state}
                 onChange={(v) => set("state", v)}
-                required
-              />
-              <Field
-                label="Pincode"
-                value={address.pincode}
-                onChange={(v) => set("pincode", v)}
-                inputMode="numeric"
+                placeholder={pincodeStatus === "loading" ? "Fetching…" : "Auto-filled from pincode"}
                 required
               />
               <Field label="Country" value={address.country} onChange={() => {}} disabled />
@@ -354,16 +417,23 @@ export default function CheckoutPage() {
   );
 }
 
-function Field({ label, value, onChange, ...props }) {
+function Field({ label, value, onChange, hint, success, error, ...props }) {
   return (
     <div>
       <label className="label">{label}</label>
       <input
-        className="field"
+        className={`field ${error ? "border-red-400" : ""}`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         {...props}
       />
+      {error ? (
+        <p className="mt-1.5 text-[0.74rem] text-red-600">{error}</p>
+      ) : success ? (
+        <p className="mt-1.5 text-[0.74rem] text-emerald-700">✓ {success}</p>
+      ) : hint ? (
+        <p className="mt-1.5 text-[0.74rem] text-muted">{hint}</p>
+      ) : null}
     </div>
   );
 }
